@@ -1,6 +1,13 @@
 ---
 # Installed on the workstation and on every GitHub runner with:
 #   ansible-galaxy collection install -r requirements.yml
+#
+# Pinned to the versions that produced the Phase 2-4 evidence. Unpinned,
+# the runner pulled a newer amazon.aws that deprecates the `tags` host
+# variable this inventory groups on, with removal due after 2026-12-01.
+# A dependency must not be able to change the inventory under a pipeline.
 collections:
   - name: amazon.aws
+    version: "9.5.2"
   - name: community.aws
+    version: "9.3.0"
