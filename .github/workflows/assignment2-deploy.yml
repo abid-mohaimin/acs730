@@ -55,6 +55,19 @@ jobs:
           terraform init -backend=false -input=false
           terraform validate
 
+      # Task 5 is marked on packer validate passing. The AMI itself is built
+      # from the workstation, never here.
+      - uses: hashicorp/setup-packer@v3
+        with:
+          version: "1.11.2"
+
+      - name: packer fmt and validate (offline, no build)
+        working-directory: assignment2/packer
+        run: |
+          packer init .
+          packer fmt -check .
+          packer validate .
+
       - name: Install Ansible tooling
         run: |
           python3 -m venv "$HOME/ansible-venv"
