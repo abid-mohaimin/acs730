@@ -1,0 +1,9 @@
+path:  golden AMI (nginx baked in by Packer, no configuration step)
+host:  a2-golden-1
+clock: EC2 LaunchTime -> first HTTP 200 (polled every 1 s)
+
+EC2 LaunchTime (clock start)    03:39:58Z   +0 s
+terraform apply returned        03:40:10Z   +12 s   (apply ran 54 s in total)
+first HTTP 200 (clock stop)     03:40:16Z   +18 s
+
+boot-to-ready: 18 seconds

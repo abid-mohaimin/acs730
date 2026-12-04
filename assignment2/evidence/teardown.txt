@@ -1,0 +1,16 @@
+== 1. terraform destroy (web, golden, security group)
+Plan: 0 to add, 0 to change, 4 to destroy.
+Destroy complete! Resources: 4 destroyed.
+== 2. deregister the golden AMI (ami-02a3c7c64347023a1)
+{
+    "Return": true,
+    "DeleteSnapshotResults": []
+}
+deregistered
+== 3. delete its snapshot (snap-0e5532e34f2121004), which deregistering does not remove
+deleted
+== 4. what is left with Assignment=a2
+instances not terminated: 0
+AMIs: 0
+snapshots: 0
+security groups: 0

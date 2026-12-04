@@ -1,0 +1,12 @@
+path:  converge on boot (stock AL2023, then Ansible over SSM)
+host:  a2-web-1
+clock: EC2 LaunchTime -> first HTTP 200 (polled every 1 s)
+
+EC2 LaunchTime (clock start)    03:31:48Z   +0 s
+terraform apply returned        03:32:00Z   +12 s   (apply ran 54 s in total)
+SSM ping answered               03:32:10Z   +22 s
+converge finished               03:33:05Z   +77 s
+converge recap                  a2-web-1 : ok=8 changed=7 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 
+first HTTP 200 (clock stop)     03:33:02Z   +74 s
+
+boot-to-ready: 74 seconds
