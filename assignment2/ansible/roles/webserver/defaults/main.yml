@@ -1,0 +1,19 @@
+---
+# Everything a user of this role is expected to change. Defaults sit at
+# the bottom of Ansible's variable precedence, so Packer can override
+# webserver_build_tag with --extra-vars without editing the role.
+
+# What gets installed and run.
+webserver_package: nginx
+webserver_service: nginx
+
+# How nginx listens and what it serves. All four end up in nginx.conf.j2.
+webserver_port: 80
+webserver_server_name: "_"
+webserver_root: /usr/share/nginx/a2
+webserver_worker_connections: 512
+
+# What the landing page says. All end up in index.html.j2.
+webserver_site_title: "ACS730 Assignment 2"
+webserver_site_owner: maamohaimin
+webserver_build_tag: ansible-converge

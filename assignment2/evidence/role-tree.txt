@@ -1,0 +1,22 @@
+roles/webserver
+├── README.md
+├── defaults
+│   └── main.yml
+├── files
+│   └── robots.txt
+├── handlers
+│   └── main.yml
+├── meta
+│   └── main.yml
+├── tasks
+│   └── main.yml
+├── templates
+│   ├── index.html.j2
+│   └── nginx.conf.j2
+├── tests
+│   ├── inventory
+│   └── test.yml
+└── vars
+    └── main.yml
+
+8 directories, 11 files

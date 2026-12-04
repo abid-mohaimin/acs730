@@ -1,0 +1,7 @@
+---
+# Fixed facts about nginx on Amazon Linux 2023. These are not meant to be
+# overridden, which is why they live in vars/ (high precedence) and not
+# in defaults/ (lowest precedence).
+webserver_config_path: /etc/nginx/nginx.conf
+webserver_run_user: nginx
+webserver_mime_types: /etc/nginx/mime.types
