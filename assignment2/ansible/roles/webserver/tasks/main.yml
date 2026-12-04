@@ -1,0 +1,52 @@
+---
+# Every task describes an end state and checks it before acting, so a
+# second run against a configured host reports changed=0.
+
+- name: Install the web server package
+  ansible.builtin.dnf:
+    name: "{{ webserver_package }}"
+    state: present
+
+- name: Create the document root
+  ansible.builtin.file:
+    path: "{{ webserver_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# validate runs nginx -t against the rendered file BEFORE it replaces the
+# live config, so a bad value in defaults can never take the site down.
+- name: Render the nginx configuration from a template
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "{{ webserver_config_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/nginx -t -c %s
+  notify: Reload nginx
+
+- name: Render the landing page from a template
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ webserver_root }}/index.html"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the static robots.txt
+  ansible.builtin.copy:
+    src: robots.txt
+    dest: "{{ webserver_root }}/robots.txt"
+    owner: root
+    group: root
+    mode: "0644"
+
+# started, not restarted: a task that restarts on every run can never
+# report changed=0. Restarts and reloads only happen through the handler.
+- name: Enable the web server and make sure it is running
+  ansible.builtin.systemd:
+    name: "{{ webserver_service }}"
+    enabled: true
+    state: started

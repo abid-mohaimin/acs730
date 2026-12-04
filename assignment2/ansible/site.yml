@@ -1,0 +1,9 @@
+---
+# Converge every Role=web instance the dynamic inventory finds.
+# Golden-AMI instances (Role=golden) are deliberately not in this group.
+- name: Configure the Assignment 2 web servers
+  hosts: role_web
+  become: true
+
+  roles:
+    - webserver

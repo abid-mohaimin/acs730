@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+  <head><title>{{ webserver_site_title }}</title></head>
+  <body>
+    <h1>{{ webserver_site_title }}</h1>
+    <p>Host: {{ inventory_hostname }}</p>
+    <p>Build: {{ webserver_build_tag }}</p>
+    <p>Served by: {{ webserver_package }} on port {{ webserver_port }} from {{ webserver_root }}</p>
+    <p>Platform: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
+    <p>Owner: {{ webserver_site_owner }}</p>
+  </body>
+</html>

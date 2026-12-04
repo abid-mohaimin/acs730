@@ -1,0 +1,94 @@
+a2-web-2 | CHANGED | rc=0 >>
+# Ansible managed
+# Rendered by the webserver role from defaults/main.yml. Edit the
+# variables, not this file on the host.
+
+user nginx;
+worker_processes auto;
+error_log /var/log/nginx/error.log notice;
+pid /run/nginx.pid;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+    access_log    /var/log/nginx/access.log;
+    sendfile      on;
+    keepalive_timeout 65;
+
+    # Do not advertise the nginx version in headers or error pages.
+    server_tokens off;
+
+    server {
+        listen      80 default_server;
+        server_name _;
+        root        /usr/share/nginx/a2;
+        index       index.html;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}
+<!doctype html>
+<html>
+  <head><title>ACS730 Assignment 2</title></head>
+  <body>
+    <h1>ACS730 Assignment 2</h1>
+    <p>Host: a2-web-2</p>
+    <p>Build: ansible-converge</p>
+    <p>Served by: nginx on port 80 from /usr/share/nginx/a2</p>
+    <p>Platform: Amazon 2023</p>
+    <p>Owner: maamohaimin</p>
+  </body>
+</html>
+a2-web-1 | CHANGED | rc=0 >>
+# Ansible managed
+# Rendered by the webserver role from defaults/main.yml. Edit the
+# variables, not this file on the host.
+
+user nginx;
+worker_processes auto;
+error_log /var/log/nginx/error.log notice;
+pid /run/nginx.pid;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+    access_log    /var/log/nginx/access.log;
+    sendfile      on;
+    keepalive_timeout 65;
+
+    # Do not advertise the nginx version in headers or error pages.
+    server_tokens off;
+
+    server {
+        listen      80 default_server;
+        server_name _;
+        root        /usr/share/nginx/a2;
+        index       index.html;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}
+<!doctype html>
+<html>
+  <head><title>ACS730 Assignment 2</title></head>
+  <body>
+    <h1>ACS730 Assignment 2</h1>
+    <p>Host: a2-web-1</p>
+    <p>Build: ansible-converge</p>
+    <p>Served by: nginx on port 80 from /usr/share/nginx/a2</p>
+    <p>Platform: Amazon 2023</p>
+    <p>Owner: maamohaimin</p>
+  </body>
+</html>

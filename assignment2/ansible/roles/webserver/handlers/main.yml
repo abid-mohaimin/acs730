@@ -1,0 +1,7 @@
+---
+# Runs only when the nginx config template actually changed, once, at the
+# end of the play. A reload keeps open connections; a restart drops them.
+- name: Reload nginx
+  ansible.builtin.systemd:
+    name: "{{ webserver_service }}"
+    state: reloaded

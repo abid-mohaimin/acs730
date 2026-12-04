@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  role_name: webserver
+  author: maamohaimin
+  description: Installs, configures and enables nginx on Amazon Linux 2023 (ACS730 Assignment 2).
+  company: Seneca Polytechnic
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Amazon Linux
+      versions:
+        - "2023"
+  galaxy_tags:
+    - nginx
+    - web
+
+dependencies: []

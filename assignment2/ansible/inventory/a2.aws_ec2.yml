@@ -1,0 +1,32 @@
+---
+# Task 1: dynamic inventory. EC2 is asked for the host list at the start
+# of every run, so there is no hand-maintained list of hosts anywhere.
+# The file name must end in .aws_ec2.yml or the plugin will not claim it.
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - us-east-1
+
+# The tag contract from assignment2/terraform/main.tf. Only running
+# instances, because a terminated one stays visible in the API for about
+# an hour and Ansible would try to open a session to something gone.
+filters:
+  "tag:Assignment": a2
+  instance-state-name: running
+
+# Hosts are named by their Name tag (a2-web-1, a2-web-2), so play output
+# and evidence never show an instance id or an IP address.
+hostnames:
+  - tag:Name
+
+# The SSM connection still needs the instance id, so it is attached as a
+# variable at run time instead of being used as the host name.
+compose:
+  ansible_host: instance_id
+  ansible_aws_ssm_instance_id: instance_id
+
+# Role=web becomes the group role_web, recomputed on every run.
+keyed_groups:
+  - key: tags.Role
+    prefix: role
+    separator: "_"

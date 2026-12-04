@@ -1,0 +1,35 @@
+
+PLAY [Configure the Assignment 2 web servers] **********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [a2-web-1]
+ok: [a2-web-2]
+
+TASK [webserver : Install the web server package] ******************************
+ok: [a2-web-1]
+ok: [a2-web-2]
+
+TASK [webserver : Create the document root] ************************************
+ok: [a2-web-2]
+ok: [a2-web-1]
+
+TASK [webserver : Render the nginx configuration from a template] **************
+ok: [a2-web-2]
+ok: [a2-web-1]
+
+TASK [webserver : Render the landing page from a template] *********************
+ok: [a2-web-1]
+ok: [a2-web-2]
+
+TASK [webserver : Install the static robots.txt] *******************************
+ok: [a2-web-2]
+ok: [a2-web-1]
+
+TASK [webserver : Enable the web server and make sure it is running] ***********
+ok: [a2-web-2]
+ok: [a2-web-1]
+
+PLAY RECAP *********************************************************************
+a2-web-1                   : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+a2-web-2                   : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
