@@ -1,0 +1,98 @@
+==> a2-golden-web.amazon-ebs.web: Prevalidating any provided VPC information
+==> a2-golden-web.amazon-ebs.web: Prevalidating AMI Name: acs730-a2-web-20261204-031908
+    a2-golden-web.amazon-ebs.web: Found Image ID: ami-02771ddfb8e749b97
+==> a2-golden-web.amazon-ebs.web: Creating temporary keypair: packer_6b12312c-24a6-d4c2-49c7-510da1d58999
+    a2-golden-web.amazon-ebs.web: Found Security Group(s): sg-01bd80dd32c326b95
+==> a2-golden-web.amazon-ebs.web: Launching a source AWS instance...
+    a2-golden-web.amazon-ebs.web: Adding tag: "Name": "a2-packer-builder"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Project": "acs730"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Purpose": "packer-build"
+    a2-golden-web.amazon-ebs.web: Instance ID: i-0f76d1ec242e13bb3
+==> a2-golden-web.amazon-ebs.web: Waiting for instance (i-0f76d1ec242e13bb3) to become ready...
+==> a2-golden-web.amazon-ebs.web: Using SSH communicator to connect: localhost
+==> a2-golden-web.amazon-ebs.web: Waiting for SSH to become available...
+    a2-golden-web.amazon-ebs.web: Starting portForwarding session "i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy".
+    a2-golden-web.amazon-ebs.web: Starting session with SessionId: i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy
+    a2-golden-web.amazon-ebs.web: Port 8084 opened for sessionId i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy.
+    a2-golden-web.amazon-ebs.web: Waiting for connections...
+    a2-golden-web.amazon-ebs.web: Connection accepted for session [i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy]
+==> a2-golden-web.amazon-ebs.web: Connected to SSH!
+==> a2-golden-web.amazon-ebs.web: Provisioning with Ansible...
+    a2-golden-web.amazon-ebs.web: Not using Proxy adapter for Ansible run:
+    a2-golden-web.amazon-ebs.web: 	Using ssh keys from Packer communicator...
+==> a2-golden-web.amazon-ebs.web: Executing Ansible: ansible-playbook -e packer_build_name="web" -e packer_builder_type=amazon-ebs --ssh-extra-args '-o IdentitiesOnly=yes' --scp-extra-args '-O' --extra-vars webserver_build_tag=golden-ami -e ansible_ssh_private_key_file=/tmp/ansible-key1616525820 -i /tmp/packer-provisioner-ansible2468811751 /home/ec2-user/acs730/assignment2/ansible/site.yml
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: PLAY [Configure the Assignment 2 web servers] **********************************
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [Gathering Facts] *********************************************************
+    a2-golden-web.amazon-ebs.web: [WARNING]: Platform linux on host a2-golden-ami is using the discovered Python
+    a2-golden-web.amazon-ebs.web: interpreter at /usr/bin/python3.9, but future installation of another Python
+    a2-golden-web.amazon-ebs.web: interpreter could change the meaning of that path. See
+    a2-golden-web.amazon-ebs.web: https://docs.ansible.com/ansible-
+    a2-golden-web.amazon-ebs.web: core/2.15/reference_appendices/interpreter_discovery.html for more information.
+    a2-golden-web.amazon-ebs.web: ok: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [webserver : Install the web server package] ******************************
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [webserver : Create the document root] ************************************
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [webserver : Render the nginx configuration from a template] **************
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [webserver : Render the landing page from a template] *********************
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [webserver : Install the static robots.txt] *******************************
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: TASK [webserver : Enable the web server and make sure it is running] ***********
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: RUNNING HANDLER [webserver : Reload nginx] *************************************
+    a2-golden-web.amazon-ebs.web: changed: [a2-golden-ami]
+    a2-golden-web.amazon-ebs.web:
+    a2-golden-web.amazon-ebs.web: PLAY RECAP *********************************************************************
+    a2-golden-web.amazon-ebs.web: a2-golden-ami              : ok=8    changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+    a2-golden-web.amazon-ebs.web:
+==> a2-golden-web.amazon-ebs.web: Stopping the source instance...
+    a2-golden-web.amazon-ebs.web: Stopping instance
+==> a2-golden-web.amazon-ebs.web: Waiting for the instance to stop...
+    a2-golden-web.amazon-ebs.web: Exiting session with sessionId: i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy.
+==> a2-golden-web.amazon-ebs.web: Creating AMI acs730-a2-web-20261204-031908 from instance i-0f76d1ec242e13bb3
+==> a2-golden-web.amazon-ebs.web: Attaching run tags to AMI...
+    a2-golden-web.amazon-ebs.web: AMI: ami-02a3c7c64347023a1
+==> a2-golden-web.amazon-ebs.web: Waiting for AMI to become ready...
+==> a2-golden-web.amazon-ebs.web: Skipping Enable AMI deprecation...
+==> a2-golden-web.amazon-ebs.web: Skipping Enable AMI deregistration protection...
+==> a2-golden-web.amazon-ebs.web: Adding tags to AMI (ami-02a3c7c64347023a1)...
+==> a2-golden-web.amazon-ebs.web: Tagging snapshot: snap-0e5532e34f2121004
+==> a2-golden-web.amazon-ebs.web: Creating AMI tags
+    a2-golden-web.amazon-ebs.web: Adding tag: "Assignment": "a2"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Name": "acs730-a2-web-20261204-031908"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Owner": "maamohaimin"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Project": "acs730"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Role": "golden-ami"
+==> a2-golden-web.amazon-ebs.web: Creating snapshot tags
+    a2-golden-web.amazon-ebs.web: Adding tag: "Assignment": "a2"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Name": "acs730-a2-web-20261204-031908"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Owner": "maamohaimin"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Project": "acs730"
+    a2-golden-web.amazon-ebs.web: Adding tag: "Role": "golden-ami"
+==> a2-golden-web.amazon-ebs.web: Terminating the source AWS instance...
+==> a2-golden-web.amazon-ebs.web: Cleaning up any extra volumes...
+==> a2-golden-web.amazon-ebs.web: No volumes to clean up, skipping
+==> a2-golden-web.amazon-ebs.web: Deleting temporary keypair...
+==> a2-golden-web.amazon-ebs.web: Running post-processor:  (type manifest)
+Build 'a2-golden-web.amazon-ebs.web' finished after 5 minutes 44 seconds.
+
+==> Wait completed after 5 minutes 44 seconds
+
+==> Builds finished. The artifacts of successful builds are:
+--> a2-golden-web.amazon-ebs.web: AMIs were created:
+us-east-1: ami-02a3c7c64347023a1
+
+--> a2-golden-web.amazon-ebs.web: AMIs were created:
+us-east-1: ami-02a3c7c64347023a1
+

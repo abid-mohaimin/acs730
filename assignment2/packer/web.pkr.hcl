@@ -82,14 +82,14 @@ source "amazon-ebs" "web" {
     }
   }
 
-  # IMDSv2 for the builder, and baked into the AMI so every instance
-  # launched from it defaults to IMDSv2 as well.
+  # IMDSv2 for the builder. Not baked into the AMI with imds_support:
+  # that needs ec2:ModifyImageAttribute, which the Academy's service
+  # control policy denies. Terraform enforces IMDSv2 at launch instead.
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
     http_put_response_hop_limit = 1
   }
-  imds_support = "v2.0"
 
   # The builder deliberately does NOT carry Assignment=a2, or the dynamic
   # inventory would pick it up while it runs.

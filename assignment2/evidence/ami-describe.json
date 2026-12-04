@@ -1,0 +1,70 @@
+{
+    "Images": [
+        {
+            "PlatformDetails": "Linux/UNIX",
+            "UsageOperation": "RunInstances",
+            "BlockDeviceMappings": [
+                {
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0e5532e34f2121004",
+                        "VolumeSize": 8,
+                        "VolumeType": "gp3",
+                        "Throughput": 125,
+                        "Encrypted": false
+                    },
+                    "DeviceName": "/dev/xvda"
+                }
+            ],
+            "EnaSupport": true,
+            "Hypervisor": "xen",
+            "Name": "acs730-a2-web-20261204-031908",
+            "RootDeviceName": "/dev/xvda",
+            "RootDeviceType": "ebs",
+            "SriovNetSupport": "simple",
+            "Tags": [
+                {
+                    "Key": "Owner",
+                    "Value": "maamohaimin"
+                },
+                {
+                    "Key": "Name",
+                    "Value": "acs730-a2-web-20261204-031908"
+                },
+                {
+                    "Key": "Project",
+                    "Value": "acs730"
+                },
+                {
+                    "Key": "Role",
+                    "Value": "golden-ami"
+                },
+                {
+                    "Key": "Purpose",
+                    "Value": "packer-build"
+                },
+                {
+                    "Key": "Assignment",
+                    "Value": "a2"
+                }
+            ],
+            "VirtualizationType": "hvm",
+            "BootMode": "uefi-preferred",
+            "ImdsSupport": "v2.0",
+            "SourceInstanceId": "i-0f76d1ec242e13bb3",
+            "DeregistrationProtection": "disabled",
+            "SourceImageId": "ami-02771ddfb8e749b97",
+            "SourceImageRegion": "us-east-1",
+            "FreeTierEligible": true,
+            "ImageId": "ami-02a3c7c64347023a1",
+            "ImageLocation": "072374718788/acs730-a2-web-20261204-031908",
+            "State": "available",
+            "OwnerId": "072374718788",
+            "CreationDate": "2026-12-04T03:22:51.000Z",
+            "Public": false,
+            "Architecture": "x86_64",
+            "ImageType": "machine"
+        }
+    ]
+}

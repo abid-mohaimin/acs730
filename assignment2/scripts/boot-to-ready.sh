@@ -23,6 +23,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 tf() { terraform -chdir="$here/terraform" "$@"; }
 now() { date -u +%s; }
 stamp() { date -u -d "@$1" +%H:%M:%SZ; }
+has_golden() { tf state list 2>/dev/null | grep -qx 'aws_instance.golden\[0\]'; }
 
 case "$mode" in
   ansible)
@@ -36,14 +37,18 @@ case "$mode" in
     name=a2-golden-1
     label="golden AMI (nginx baked in by Packer, no configuration step)"
     apply_args=(-var "golden_ami_id=$ami")
+    # Always time a FRESH launch: if a golden instance already exists,
+    # replace it rather than measuring one that booted earlier.
+    if has_golden; then apply_args+=(-replace='aws_instance.golden[0]'); fi
     url_expr='golden_url'
     ;;
   *) echo "mode must be ansible or golden" >&2; exit 2 ;;
 esac
 
-# Every apply in this script must carry the golden AMI var once it exists,
-# or Terraform would destroy the golden instance. Pass it through if set.
-if [ "$mode" = ansible ] && [ -n "${GOLDEN_AMI_ID:-}" ]; then
+# If a golden instance already exists, the converge run must carry the AMI
+# var or Terraform would destroy it. Only then: passing it when no golden
+# instance exists would CREATE one as a side effect of this run.
+if [ "$mode" = ansible ] && has_golden && [ -n "${GOLDEN_AMI_ID:-}" ]; then
   apply_args+=(-var "golden_ami_id=$GOLDEN_AMI_ID")
 fi
 
@@ -97,6 +102,13 @@ launch_iso=$(aws ec2 describe-instances \
   --filters "Name=tag:Name,Values=$name" "Name=instance-state-name,Values=running" \
   --query 'Reservations[0].Instances[0].LaunchTime' --output text)
 t_launch=$(date -u -d "$launch_iso" +%s)
+
+# Refuse to report a number for an instance this run did not launch.
+if [ "$t_launch" -lt "$((t_apply_start - 5))" ]; then
+  echo "ERROR: $name was launched at $(stamp "$t_launch"), before this run's apply" >&2
+  echo "started at $(stamp "$t_apply_start"). Not a fresh launch; no timing reported." >&2
+  exit 1
+fi
 
 echo "EC2 LaunchTime (clock start)    $(stamp "$t_launch")   +0 s"
 echo "terraform apply returned        $(stamp "$t_apply_end")   +$((t_apply_end - t_launch)) s   (apply ran $((t_apply_end - t_apply_start)) s in total)"
