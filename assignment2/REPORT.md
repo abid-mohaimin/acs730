@@ -14,7 +14,7 @@ All code is in `assignment2/`, and the workflow is `.github/workflows/assignment
 
 ## 2. Dynamic inventory (Task 1)
 
-The inventory is `ansible/inventory/a2.aws_ec2.yml`. It uses the `amazon.aws.aws_ec2` plugin, which asks EC2 for the host list at the start of every run. There is no host list anywhere in the repository. `ansible.cfg` enables only this plugin, so a static hosts file could not be used by mistake.
+The inventory is `ansible/inventory/a2.aws_ec2.yml`. It uses the `amazon.aws.aws_ec2` plugin, which asks EC2 for the host list at the start of every run. There is no host list for the servers anywhere in the repository. `ansible.cfg` enables only this plugin, so a static hosts file could not be used by mistake. The only inventory-style file is `roles/webserver/tests/inventory`, which `ansible-galaxy init` generates. It holds just `localhost`, for a syntax check of the role on its own, and never points at a server.
 
 The plugin filters on the tag `Assignment=a2` and on the state `running`. The running filter matters because a terminated instance stays visible in the API for a while. Without it, Ansible would try to connect to something that no longer exists. The `Role` tag becomes a group through `keyed_groups`, so every instance tagged `Role=web` lands in `role_web`. The playbook targets that group.
 
@@ -85,7 +85,7 @@ Before the evidence run I destroyed the instances from the workstation, so the p
 | HTTP 200 check | 2 s |
 | Whole deploy job | 2 min 45 s |
 
-The log showed `inventory found 2 of 2 web hosts`, and both hosts ended with `changed=7 failed=0`. The first ping worked, so the wait loop never had to wait. The agents had registered while Terraform was finishing.
+The log showed `inventory found 2 of 2 web hosts`, and both hosts ended with `changed=7 failed=0`. The first ping worked, so the wait loop never had to wait. The SSM agents had already registered by the time the converge step started.
 
 The run log also showed two warnings that I did not ignore. The runner had installed the newest `amazon.aws` collection, which does not officially support the ansible-core version I used. It also said the `tags` host variable my inventory groups on is deprecated and could be removed in a release after 2026-12-01. A future release could have made `role_web` empty and broken the pipeline without any change on my side. I pinned both collections in `requirements.yml` to the versions that produced my evidence. The next deploy, run 47252120305 after PR #12, passed with the pinned versions. The whole job took 1 minute 32 seconds, compared with 2 minutes 45 seconds the first time.
 
@@ -95,9 +95,9 @@ The run log also showed two warnings that I did not ignore. The runner had insta
 
 I kept the build as locked down as the pipeline. By default, Packer creates a temporary security group that opens port 22 to the whole internet. I avoided that. The builder reuses my port-80-only security group, and Packer's SSH runs through Session Manager instead. Packer's own SSM tunnel only accepts one connection, so Ansible cannot share it. HashiCorp documents a fix for this: an inventory template that makes Ansible open its own SSM session through a `ProxyCommand` (HashiCorp, n.d.). I used that pattern. The temporary key pair Packer creates is deleted at the end of the build.
 
-My first build failed after 6 minutes and 12 seconds. The role ran without problems, and the AMI was created. Then Packer tried to change an attribute of the image, and AWS refused with an explicit deny from the Academy's service control policy. The cause was one line I had added, `imds_support = "v2.0"`. It needs `ec2:ModifyImageAttribute`, which the Academy blocks. Packer cleaned up after itself, and I checked the console to make sure nothing was left behind. I removed the line. Nothing was lost, because Terraform already requires IMDSv2 on every instance it launches.
+My first build failed after 6 minutes and 12 seconds. The role ran without problems, and the AMI was created. Then Packer tried to change an attribute of the image, and AWS refused with an explicit deny from the Academy's service control policy. The cause was one line I had added, `imds_support = "v2.0"`. It needs `ec2:ModifyImageAttribute`, which the Academy blocks. Packer cleaned up after itself. I then checked with the AWS CLI that no builder instance, key pair or AMI was left behind. I removed the line. Nothing was lost, because Terraform already requires IMDSv2 on every instance it launches.
 
-The second build finished in 5 minutes 44 seconds. The role reported `ok=8 changed=7 failed=0`, the same result as on the converged servers. `packer validate` passes on the workstation and in the pipeline. The evidence is `packer-build.txt`, captured during the build, `ami-describe.json`, which shows the image as `available` with its snapshot, and `golden-ami.png` from the EC2 console.
+The second build finished in 5 minutes 44 seconds. The role reported `ok=8 changed=7 failed=0`, the same result as on the converged servers. `packer validate` passed on the workstation for the final template. The pipeline's check job also ran `packer validate` on every pull request that changed the template before the fix. The evidence is `packer-build.txt`, captured during the build, `ami-describe.json`, which shows the image as `available` with its snapshot, and `golden-ami.png` from the EC2 console.
 
 ## 7. Boot-time comparison (Task 6)
 
@@ -130,7 +130,7 @@ The same thinking gives the answer for the two common shapes of a fleet. For an 
 
 After the timings I tore everything down from the workstation. `evidence/teardown.txt` records it. `terraform destroy` removed 4 resources: the two web servers, the golden instance and the security group. I then deregistered the AMI and deleted its snapshot as a separate step. AWS does not delete an AMI's snapshots on deregistration unless that is requested (Amazon Web Services, n.d.). The output confirms this: the deregister call returned `"DeleteSnapshotResults": []`. I read the snapshot ID before deregistering, because the AMI is the easiest place to look it up. A final check found zero instances, AMIs, snapshots and security groups left with the `Assignment=a2` tag.
 
-A note on IDs in the evidence. No instance ID or IP address appears in my code or configuration. Two evidence files do contain one, because they are raw AWS output that I left unedited. `packer-build.txt` prints the ID of the temporary builder instance and the SSM session, and `ami-describe.json` records the builder as `SourceInstanceId`. Both refer to Packer's throwaway builder, which Packer terminated itself.
+A note on IDs in the evidence. No instance ID or IP address appears anywhere in `assignment2/`. Two evidence files are raw tool output, and they did contain instance IDs when captured. `packer-build.txt` printed the ID of Packer's temporary builder, and the SSM session names included the ID of my workstation. `ami-describe.json` recorded the builder as `SourceInstanceId`. Before submitting, I replaced each of those IDs with a clear label, `<packer-builder-instance>` or `<workstation-instance>`. I changed nothing else in either file. The builder no longer exists, because Packer terminated it at the end of the build.
 
 ## 10. Conclusion
 
