@@ -52,7 +52,7 @@
             "VirtualizationType": "hvm",
             "BootMode": "uefi-preferred",
             "ImdsSupport": "v2.0",
-            "SourceInstanceId": "i-0f76d1ec242e13bb3",
+            "SourceInstanceId": "<packer-builder-instance>",
             "DeregistrationProtection": "disabled",
             "SourceImageId": "ami-02771ddfb8e749b97",
             "SourceImageRegion": "us-east-1",

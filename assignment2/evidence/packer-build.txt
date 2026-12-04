@@ -7,15 +7,15 @@
     a2-golden-web.amazon-ebs.web: Adding tag: "Name": "a2-packer-builder"
     a2-golden-web.amazon-ebs.web: Adding tag: "Project": "acs730"
     a2-golden-web.amazon-ebs.web: Adding tag: "Purpose": "packer-build"
-    a2-golden-web.amazon-ebs.web: Instance ID: i-0f76d1ec242e13bb3
-==> a2-golden-web.amazon-ebs.web: Waiting for instance (i-0f76d1ec242e13bb3) to become ready...
+    a2-golden-web.amazon-ebs.web: Instance ID: <packer-builder-instance>
+==> a2-golden-web.amazon-ebs.web: Waiting for instance (<packer-builder-instance>) to become ready...
 ==> a2-golden-web.amazon-ebs.web: Using SSH communicator to connect: localhost
 ==> a2-golden-web.amazon-ebs.web: Waiting for SSH to become available...
-    a2-golden-web.amazon-ebs.web: Starting portForwarding session "i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy".
-    a2-golden-web.amazon-ebs.web: Starting session with SessionId: i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy
-    a2-golden-web.amazon-ebs.web: Port 8084 opened for sessionId i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy.
+    a2-golden-web.amazon-ebs.web: Starting portForwarding session "<workstation-instance>-3bghy86d4py7zr7ahobvut6ucy".
+    a2-golden-web.amazon-ebs.web: Starting session with SessionId: <workstation-instance>-3bghy86d4py7zr7ahobvut6ucy
+    a2-golden-web.amazon-ebs.web: Port 8084 opened for sessionId <workstation-instance>-3bghy86d4py7zr7ahobvut6ucy.
     a2-golden-web.amazon-ebs.web: Waiting for connections...
-    a2-golden-web.amazon-ebs.web: Connection accepted for session [i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy]
+    a2-golden-web.amazon-ebs.web: Connection accepted for session [<workstation-instance>-3bghy86d4py7zr7ahobvut6ucy]
 ==> a2-golden-web.amazon-ebs.web: Connected to SSH!
 ==> a2-golden-web.amazon-ebs.web: Provisioning with Ansible...
     a2-golden-web.amazon-ebs.web: Not using Proxy adapter for Ansible run:
@@ -59,8 +59,8 @@
 ==> a2-golden-web.amazon-ebs.web: Stopping the source instance...
     a2-golden-web.amazon-ebs.web: Stopping instance
 ==> a2-golden-web.amazon-ebs.web: Waiting for the instance to stop...
-    a2-golden-web.amazon-ebs.web: Exiting session with sessionId: i-009236f7a38c1867a-3bghy86d4py7zr7ahobvut6ucy.
-==> a2-golden-web.amazon-ebs.web: Creating AMI acs730-a2-web-20261204-031908 from instance i-0f76d1ec242e13bb3
+    a2-golden-web.amazon-ebs.web: Exiting session with sessionId: <workstation-instance>-3bghy86d4py7zr7ahobvut6ucy.
+==> a2-golden-web.amazon-ebs.web: Creating AMI acs730-a2-web-20261204-031908 from instance <packer-builder-instance>
 ==> a2-golden-web.amazon-ebs.web: Attaching run tags to AMI...
     a2-golden-web.amazon-ebs.web: AMI: ami-02a3c7c64347023a1
 ==> a2-golden-web.amazon-ebs.web: Waiting for AMI to become ready...
