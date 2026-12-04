@@ -1,0 +1,164 @@
+name: assignment2-deploy
+
+# Pull request: check Terraform and Ansible without touching AWS.
+# Push to main: terraform apply, then the Ansible converge as the very next
+# step, then an HTTP check. Evidence and REPORT.md are excluded so that
+# committing them after teardown does not rebuild the servers.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "assignment2/**"
+      - "!assignment2/evidence/**"
+      - "!assignment2/REPORT.md"
+      - ".github/workflows/assignment2-deploy.yml"
+  push:
+    branches: [main]
+    paths:
+      - "assignment2/**"
+      - "!assignment2/evidence/**"
+      - "!assignment2/REPORT.md"
+      - ".github/workflows/assignment2-deploy.yml"
+  workflow_dispatch:
+
+# One Terraform run at a time. A second run queues instead of cancelling
+# one that might be halfway through an apply.
+concurrency:
+  group: assignment2-terraform
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_VERSION: "1.10.3"
+  # ansible-core 2.17 supports the runner's Python 3.12; 2.15 does not.
+  ANSIBLE_CORE: "ansible-core~=2.17.0"
+
+jobs:
+  check:
+    name: check (no AWS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: terraform fmt and validate (no backend, no credentials)
+        working-directory: assignment2/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Install Ansible tooling
+        run: |
+          python3 -m venv "$HOME/ansible-venv"
+          # ansible-lint brings a compatible ansible-core with it.
+          "$HOME/ansible-venv/bin/pip" install --quiet ansible-lint
+          echo "$HOME/ansible-venv/bin" >> "$GITHUB_PATH"
+
+      # The real inventory needs AWS, so the syntax check and lint swap in a
+      # stand-in host list. Nothing here connects to anything.
+      - name: Ansible syntax check and lint
+        working-directory: assignment2/ansible
+        env:
+          ANSIBLE_INVENTORY_ENABLED: host_list
+          ANSIBLE_INVENTORY: "localhost,"
+        run: |
+          ansible-galaxy collection install -r requirements.yml
+          ansible-playbook site.yml --syntax-check
+          ansible-lint --offline site.yml roles/webserver
+
+  deploy:
+    name: apply and converge
+    needs: check
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # Credentials live in this environment, refreshed each lab session with:
+    #   ./scripts/refresh-gha-creds.sh abid-mohaimin/acs730 assignment2
+    environment: assignment2
+    steps:
+      - uses: actions/checkout@v4
+
+      # All tooling goes in BEFORE terraform apply, so nothing sits between
+      # the apply and the converge. A venv keeps ansible-core and boto3 in
+      # the same interpreter, which the aws_ec2 plugin needs.
+      - name: Install Ansible, the AWS collections and boto3
+        working-directory: assignment2/ansible
+        run: |
+          python3 -m venv "$HOME/ansible-venv"
+          "$HOME/ansible-venv/bin/pip" install --quiet "$ANSIBLE_CORE" boto3 botocore
+          echo "$HOME/ansible-venv/bin" >> "$GITHUB_PATH"
+          "$HOME/ansible-venv/bin/ansible-galaxy" collection install -r requirements.yml
+
+      # Native binary the aws_ssm connection plugin shells out to. pip does
+      # not ship it and a fresh runner never has it.
+      - name: Install the SSM Session Manager plugin
+        run: |
+          curl -sSfL -o /tmp/ssm.deb \
+            "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb"
+          sudo dpkg -i /tmp/ssm.deb
+          session-manager-plugin --version
+
+      # Task 4, Option A: the same session-scoped credentials Terraform uses
+      # also carry the SSM sessions. No SSH key exists anywhere.
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: terraform init
+        working-directory: assignment2/terraform
+        run: terraform init -input=false
+
+      - name: terraform plan
+        working-directory: assignment2/terraform
+        run: terraform plan -input=false -out=tfplan
+
+      - name: terraform apply
+        working-directory: assignment2/terraform
+        run: terraform apply -input=false -auto-approve tfplan
+
+      # THE GRADED STEP: immediately after the apply, nothing in between.
+      # apply returns once EC2 says "running", which is before the SSM agent
+      # has registered, so the step waits for every host to answer a ping.
+      - name: Converge the web servers with Ansible over SSM
+        working-directory: assignment2/ansible
+        run: |
+          expected=$(terraform -chdir=../terraform output -json web_names | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
+          found=$(ansible-inventory --list | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("role_web",{}).get("hosts",[])))')
+          echo "inventory found ${found} of ${expected} web hosts"
+          [ "$found" -eq "$expected" ] || { echo "dynamic inventory does not match Terraform"; exit 1; }
+          for i in $(seq 1 30); do
+            ansible role_web -m ansible.builtin.ping && break
+            [ "$i" -eq 30 ] && { echo "SSM agent never registered"; exit 1; }
+            echo "waiting for the SSM agent to register ($i/30)"; sleep 10
+          done
+          ansible-playbook site.yml
+
+      # A green converge on zero hosts would prove nothing, so check that
+      # every server Terraform created actually answers HTTP 200. Status
+      # codes only: no addresses are printed into the log.
+      - name: Check every web server answers HTTP 200
+        working-directory: assignment2/terraform
+        run: |
+          n=0
+          for url in $(terraform output -json web_urls | python3 -c 'import json,sys; [print(u) for u in json.load(sys.stdin)]'); do
+            n=$((n+1))
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 3 --retry-all-errors "$url")
+            echo "web server ${n}: HTTP ${code}"
+            [ "$code" = "200" ] || exit 1
+          done
