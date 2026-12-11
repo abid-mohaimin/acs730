@@ -1,0 +1,15 @@
+Fri Dec 11 09:43:42 UTC 2026
+NAME                   STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                    CONTAINER-RUNTIME
+acs730-control-plane   Ready    control-plane   6m18s   v1.31.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.18.48-109.150.amzn2023.x86_64   containerd://1.7.18
+NAME                          READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES           SELECTOR
+deployment.apps/acs730-lab4   2/2     2            2           3m27s   app          acs730-lab4:v1   app=acs730-lab4
+
+NAME                  TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/acs730-lab4   NodePort   10.96.250.218   <none>        8000:30080/TCP   0s    app=acs730-lab4
+
+NAME                    ENDPOINTS                         AGE
+endpoints/acs730-lab4   10.244.0.5:8000,10.244.0.6:8000   0s
+
+NAME                               READY   STATUS    RESTARTS   AGE     IP           NODE                   NOMINATED NODE   READINESS GATES
+pod/acs730-lab4-567567b696-7sqn4   1/1     Running   0          3m27s   10.244.0.5   acs730-control-plane   <none>           <none>
+pod/acs730-lab4-567567b696-n8w9f   1/1     Running   0          3m27s   10.244.0.6   acs730-control-plane   <none>           <none>

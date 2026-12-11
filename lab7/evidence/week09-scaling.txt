@@ -1,0 +1,20 @@
+=== before ===
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+acs730-lab4   2/2     2            2           4m27s
+NAME                           READY   STATUS    RESTARTS   AGE
+acs730-lab4-567567b696-7sqn4   1/1     Running   0          4m27s
+acs730-lab4-567567b696-n8w9f   1/1     Running   0          4m27s
+=== scaling to 4 ===
+deployment.apps/acs730-lab4 scaled
+Waiting for deployment "acs730-lab4" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "acs730-lab4" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "acs730-lab4" rollout to finish: 3 of 4 updated replicas are available...
+deployment "acs730-lab4" successfully rolled out
+=== after ===
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+acs730-lab4   4/4     4            4           4m32s
+NAME                           READY   STATUS    RESTARTS   AGE     IP           NODE                   NOMINATED NODE   READINESS GATES
+acs730-lab4-567567b696-7sqn4   1/1     Running   0          4m33s   10.244.0.5   acs730-control-plane   <none>           <none>
+acs730-lab4-567567b696-n8w9f   1/1     Running   0          4m33s   10.244.0.6   acs730-control-plane   <none>           <none>
+acs730-lab4-567567b696-s64tz   1/1     Running   0          6s      10.244.0.8   acs730-control-plane   <none>           <none>
+acs730-lab4-567567b696-v4wrq   1/1     Running   0          6s      10.244.0.7   acs730-control-plane   <none>           <none>
