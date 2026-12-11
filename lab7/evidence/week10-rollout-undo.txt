@@ -1,0 +1,36 @@
+=== history before undo (as lab7-deployer), with what each revision contains ===
+deployment.apps/acs730-lab4 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+4         <none>
+5         <none>
+6         <none>
+7         <none>
+8         <none>
+
+rev 6: Image:	acs730-lab4:sha-e4ed339f87e1 Readiness:	http-get http://:8000/healthz delay=2s timeout=1s period=5s #success=1 #failure=3 
+rev 7: Image:	acs730-lab4:v1 Readiness:	http-get http://:8000/not-a-real-path delay=2s timeout=1s period=5s #success=1 #failure=3 
+rev 8: Image:	acs730-lab4:sha-74e2370f5fcb Readiness:	http-get http://:8000/not-a-real-path delay=2s timeout=1s period=5s #success=1 #failure=3 
+=== a plain undo would go to rev 7 (v1 + broken probe), so roll back to rev 6 explicitly ===
+deployment.apps/acs730-lab4 rolled back
+Waiting for deployment "acs730-lab4" rollout to finish: 1 old replicas are pending termination...
+deployment "acs730-lab4" successfully rolled out
+=== after undo ===
+deployment.apps/acs730-lab4 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+4         <none>
+5         <none>
+7         <none>
+8         <none>
+9         <none>
+
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+acs730-lab4   2/2     2            2           51m
+NAME                           READY   STATUS    RESTARTS   AGE
+acs730-lab4-794b7c7f8c-c42sb   1/1     Running   0          13m
+acs730-lab4-794b7c7f8c-ssssz   1/1     Running   0          13m
+image=acs730-lab4:sha-e4ed339f87e1
+probe=/healthz
