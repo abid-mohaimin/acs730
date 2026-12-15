@@ -1,8 +1,5 @@
 name: Final Practice Deploy
 
-# This workflow runs, goes green, and is not doing two of the jobs it appears
-# to be doing. Tasks 3 and 4.
-
 on:
   push:
     branches: [main]
@@ -45,19 +42,24 @@ jobs:
           sudo mv tfsec /usr/local/bin/tfsec
           tfsec --version
 
+      # Blocking: no continue-on-error, no soft-fail. Any HIGH or CRITICAL
+      # finding exits non-zero, fails this job, and deploy never starts.
+      # Not piped to tee: the default shell has no pipefail.
       - name: Scan the Terraform
-        continue-on-error: true
-        run: tfsec final-practice/terraform --no-color
+        run: tfsec final-practice/terraform --no-color --minimum-severity HIGH
 
   deploy:
     name: deploy to kubernetes
     needs: policy-gate
     runs-on: self-hosted
+    timeout-minutes: 15
     env:
       KUBECONFIG: /home/ec2-user/.kube/config
       CLUSTER: acs730
       NS: acs730-final
+      DEPLOYMENT: acs730-web
       IMAGE: acs730-web:${{ github.sha }}
+      ROLLOUT_TIMEOUT: 120s
     steps:
       - uses: actions/checkout@v4
 
@@ -67,20 +69,64 @@ jobs:
       - name: Load the image into the kind cluster
         run: kind load docker-image "$IMAGE" --name "$CLUSTER"
 
+      # Remember what is running before this run changes anything, so a
+      # rollback goes to the last good version, not just one revision back.
+      - name: Record the last good revision
+        id: before
+        run: |
+          rev=$(kubectl -n "$NS" get deployment/"$DEPLOYMENT" \
+            -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}' 2>/dev/null || true)
+          echo "revision=${rev}" >> "$GITHUB_OUTPUT"
+          echo "Last good revision: ${rev:-none (first deploy)}"
+
       - name: Apply manifests
         run: |
           kubectl apply -f final-practice/k8s/namespace.yaml
           kubectl apply -f final-practice/k8s/
 
       - name: Update the Deployment to this commit's image
-        run: kubectl -n "$NS" set image deployment/acs730-web "web=$IMAGE"
+        run: kubectl -n "$NS" set image deployment/"$DEPLOYMENT" "web=$IMAGE"
+
+      - name: Wait for the rollout
+        id: rollout
+        run: kubectl -n "$NS" rollout status deployment/"$DEPLOYMENT" --timeout="$ROLLOUT_TIMEOUT"
 
       - name: Smoke test
-        run: curl -fsS http://localhost:30080/healthz
+        id: smoke
+        run: |
+          deadline=$((SECONDS + 30))
+          attempt=0
+          until curl -fsS --max-time 3 http://localhost:30080/healthz; do
+            attempt=$((attempt + 1))
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Smoke test failed: /healthz gave no 2xx within 30s (${attempt} attempts)"
+              exit 1
+            fi
+            echo "Attempt ${attempt} failed, retrying in 3s"
+            sleep 3
+          done
+          echo
+          echo "Smoke test passed"
 
       - name: Diagnostics on failure
         if: failure()
         run: |
           kubectl -n "$NS" get pods -o wide
-          kubectl -n "$NS" describe deployment/acs730-web
+          kubectl -n "$NS" describe deployment/"$DEPLOYMENT"
+          kubectl -n "$NS" get events --sort-by=.lastTimestamp | tail -n 30 || true
           kubectl -n "$NS" logs -l app=acs730-web --tail=50 --all-containers || true
+
+      - name: Roll back on failure
+        if: failure() && (steps.rollout.outcome == 'failure' || steps.smoke.outcome == 'failure')
+        env:
+          PREV_REVISION: ${{ steps.before.outputs.revision }}
+        run: |
+          if [ -n "$PREV_REVISION" ] && \
+             kubectl -n "$NS" rollout undo deployment/"$DEPLOYMENT" --to-revision="$PREV_REVISION"; then
+            echo "Rolled back to revision ${PREV_REVISION}"
+          else
+            kubectl -n "$NS" rollout undo deployment/"$DEPLOYMENT"
+          fi
+          kubectl -n "$NS" rollout status deployment/"$DEPLOYMENT" --timeout="$ROLLOUT_TIMEOUT"
+          echo "::error::Deploy of ${IMAGE} failed and was rolled back."
+          exit 1
