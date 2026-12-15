@@ -19,18 +19,41 @@ spec:
   template:
     metadata:
       labels:
-        app: web
+        # FIX: was "app: web", which does not match the selector or the Service
+        app: acs730-web
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # Dockerfile sets USER by name (appuser); runAsNonRoot needs a numeric UID
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: web
           image: acs730-web:final-practice
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 8080
+              # FIX: was 8080; gunicorn binds 8000 (Dockerfile CMD)
+              containerPort: 8000
           envFrom:
             - configMapRef:
                 name: acs730-web-config
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            # gunicorn needs a writable temp dir; root filesystem is read-only
+            - name: tmp
+              mountPath: /tmp
           readinessProbe:
             httpGet:
               path: /healthz
@@ -52,3 +75,8 @@ spec:
             limits:
               cpu: 250m
               memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi

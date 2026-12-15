@@ -1,0 +1,7 @@
+deployment "acs730-web" successfully rolled out
+NAME                              READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+pod/acs730-web-69974b8994-2wvxb   1/1     Running   0          39s   10.244.0.6   acs730-control-plane   <none>           <none>
+pod/acs730-web-69974b8994-97996   1/1     Running   0          39s   10.244.0.5   acs730-control-plane   <none>           <none>
+
+NAME                   ENDPOINTS                         AGE
+endpoints/acs730-web   10.244.0.5:8000,10.244.0.6:8000   38s
