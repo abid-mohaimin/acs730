@@ -1,0 +1,6 @@
+NAME                              READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+pod/acs730-web-5c76f6bf7f-65dc5   1/1     Running   0          6s    10.244.0.5   acs730-control-plane   <none>           <none>
+pod/acs730-web-5c76f6bf7f-6fx2m   1/1     Running   0          6s    10.244.0.6   acs730-control-plane   <none>           <none>
+
+NAME                   ENDPOINTS                         AGE
+endpoints/acs730-web   10.244.0.5:8000,10.244.0.6:8000   6s

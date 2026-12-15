@@ -2,8 +2,4 @@
 
 ## Task 5: the monitoring signal
 
-<!-- Replace this line with one sentence naming the signal your alarm or panel
-     watches, and what it would have told you about the broken Deployment in
-     Task 2 had it existed beforehand. -->
-
-TODO
+My alarm watches the Deployment's available replicas against its desired count (available below 2 for more than two minutes), and on the broken Task 2 Deployment it would have shown 0 of 2 pods available, with the readiness probe failing on port 8080 while the app listened on 8000, so the problem would have been visible right after the rollout instead of being found later through a failed curl.
