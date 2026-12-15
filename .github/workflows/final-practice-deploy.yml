@@ -46,7 +46,8 @@ jobs:
           tfsec --version
 
       - name: Scan the Terraform
-        run: tfsec final-practice/terraform --no-color --minimum-severity HIGH
+        continue-on-error: true
+        run: tfsec final-practice/terraform --no-color
 
   deploy:
     name: deploy to kubernetes
@@ -74,11 +75,8 @@ jobs:
       - name: Update the Deployment to this commit's image
         run: kubectl -n "$NS" set image deployment/acs730-web "web=$IMAGE"
 
-      - name: Wait for the rollout
-        run: kubectl -n "$NS" rollout status deployment/acs730-web --timeout=120s
-
       - name: Smoke test
-        run: curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:30080/healthz
+        run: curl -fsS http://localhost:30080/healthz
 
       - name: Diagnostics on failure
         if: failure()

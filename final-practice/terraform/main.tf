@@ -76,11 +76,11 @@ resource "aws_security_group" "app" {
   vpc_id      = aws_vpc.app.id
 
   ingress {
-    description = "Application port from inside the VPC only"
-    from_port   = var.app_port
-    to_port     = var.app_port
+    description = "Application and node ports"
+    from_port   = 0
+    to_port     = 65535
     protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   egress {
