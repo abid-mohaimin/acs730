@@ -1,0 +1,25 @@
+{
+    "Policy": {
+        "PolicyName": "acs730-lab8-deploy",
+        "PolicyId": "ANPARBWO6SFCG7XFCU532",
+        "Arn": "arn:aws:iam::072374718788:policy/acs730-lab8-deploy",
+        "Path": "/",
+        "DefaultVersionId": "v1",
+        "AttachmentCount": 0,
+        "PermissionsBoundaryUsageCount": 0,
+        "IsAttachable": true,
+        "CreateDate": "2026-12-16T08:54:34+00:00",
+        "UpdateDate": "2026-12-16T08:54:34+00:00"
+    }
+}
+
+Wed Dec 16 08:54:34 UTC 2026
+{
+    "UserId": "AROARBWO6SFCONUUOFJHU:i-009236f7a38c1867a",
+    "Account": "072374718788",
+    "Arn": "arn:aws:sts::072374718788:assumed-role/LabRole/i-009236f7a38c1867a"
+}
+
+Deleted the policy straight after, per the handout:
+Wed Dec 16 08:55:49 UTC 2026
+aws iam delete-policy exit: 0
