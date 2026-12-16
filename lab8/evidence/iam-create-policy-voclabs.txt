@@ -1,0 +1,23 @@
+{
+    "Policy": {
+        "PolicyName": "acs730-lab8-deploy",
+        "PolicyId": "ANPARBWO6SFCOVBBJTILJ",
+        "Arn": "arn:aws:iam::072374718788:policy/acs730-lab8-deploy",
+        "Path": "/",
+        "DefaultVersionId": "v1",
+        "AttachmentCount": 0,
+        "PermissionsBoundaryUsageCount": 0,
+        "IsAttachable": true,
+        "CreateDate": "2026-12-16T08:57:46+00:00",
+        "UpdateDate": "2026-12-16T08:57:46+00:00"
+    }
+}
+SUCCEEDED as voclabs too, deleting now
+deleted
+
+Wed Dec 16 08:57:47 AM UTC 2026
+{
+    "UserId": "AROARBWO6SFCBLXWOG7WC:user4402589=Md_Abid",
+    "Account": "072374718788",
+    "Arn": "arn:aws:sts::072374718788:assumed-role/voclabs/user4402589=Md_Abid"
+}

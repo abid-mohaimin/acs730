@@ -1,0 +1,22 @@
+[
+  {
+    "required_check": "summary",
+    "state": "SUCCESS"
+  },
+  {
+    "required_check": "fmt and validate",
+    "state": "NOT RUN (never reported on this PR)"
+  },
+  {
+    "required_check": "plan and apply against LocalStack",
+    "state": "NOT RUN (never reported on this PR)"
+  },
+  {
+    "required_check": "security scan",
+    "state": "NOT RUN (never reported on this PR)"
+  },
+  {
+    "required_check": "tfsec",
+    "state": "SUCCESS"
+  }
+]

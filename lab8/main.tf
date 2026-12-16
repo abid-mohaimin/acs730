@@ -10,6 +10,11 @@ resource "aws_kms_key" "artifacts" {
   enable_key_rotation = true
 }
 
+# Accepted risk: this bucket only holds regenerable tfsec and gitleaks reports
+# for ACS730 Lab 8. Versioning would bill for copies of files one command
+# rebuilds, and there is no record here worth recovering. Remove this ignore
+# if the bucket ever stores anything that cannot be regenerated.
+# tfsec:ignore:aws-s3-enable-versioning Author: Md Abid Al Mohaimin, Date: 2026-12-16
 resource "aws_s3_bucket" "artifacts" {
   bucket = "acs730-lab8-${var.owner}-artifacts"
 }
